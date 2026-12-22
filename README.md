@@ -2,11 +2,11 @@
 
 > An AI-native operating system. Local-first, privacy-by-construction, decentralized by design.
 
-[![CI](https://github.com/CySalazar/nexacore-os/actions/workflows/ci.yml/badge.svg)](https://github.com/CySalazar/nexacore-os/actions/workflows/ci.yml)
-[![QEMU boot smoke](https://github.com/CySalazar/nexacore-os/actions/workflows/qemu-boot-smoke.yml/badge.svg)](https://github.com/CySalazar/nexacore-os/actions/workflows/qemu-boot-smoke.yml)
+[![CI](https://github.com/nexacore-os/nexacore-os/actions/workflows/ci.yml/badge.svg)](https://github.com/nexacore-os/nexacore-os/actions/workflows/ci.yml)
+[![QEMU boot smoke](https://github.com/nexacore-os/nexacore-os/actions/workflows/qemu-boot-smoke.yml/badge.svg)](https://github.com/nexacore-os/nexacore-os/actions/workflows/qemu-boot-smoke.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](./LICENSE)
-[![Release](https://img.shields.io/badge/release-v0.3.0--alpha.2-orange.svg)](https://github.com/CySalazar/nexacore-os/releases)
-[![Discussions](https://img.shields.io/badge/community-Discussions-8A2BE2.svg)](https://github.com/CySalazar/nexacore-os/discussions)
+[![Release](https://img.shields.io/badge/release-v0.3.0--alpha.2-orange.svg)](https://github.com/nexacore-os/nexacore-os/releases)
+[![Discussions](https://img.shields.io/badge/community-Discussions-8A2BE2.svg)](https://github.com/nexacore-os/nexacore-os/discussions)
 
 **Status:** Phase 1→2 — a bare-metal Rust microkernel with a working userspace OS on top. **Kernel:** MB1–MB14 cycle closed (per-process CR3, IPC, live INIT-SIPI SMP, TLB shootdown, x2APIC), plus per-device IOMMU (VT-d + AMD-Vi), PCI ECAM scan, and S4 hibernate + device suspend/resume. **Networking:** full userspace dual-stack TCP/IP, TLS 1.3, SSH-2. **Storage:** native NCFS (on-disk v3) + read-only FAT/ext4/NTFS. **AI:** real `no_std` CPU inference (GGUF + BPE + transformer) and a five-agent framework. **Desktop:** userspace compositor/WM with native apps (terminal shell, text editor, file manager, media/image/PDF viewers). **Drivers:** NVMe / virtio-net / e1000e host cores live on Proxmox. **86 crate packages, ~7,700 tests, a 96-entry kernel syscall surface (ABI v2 frozen at 70).**
 
@@ -74,6 +74,17 @@ bash scripts/qemu-boot-smoke.sh
 ```
 
 This is the **same script CI runs on every push** (the [`qemu-boot-smoke`](./.github/workflows/qemu-boot-smoke.yml) workflow): it builds the `kernel-runner` ELF for `x86_64-unknown-none`, produces a UEFI image, boots it under QEMU+OVMF, and checks the canonical boot banner. The first run materializes the pinned toolchains (`rust-toolchain.toml`). For the graphical desktop smoke, bare-metal bring-up, and troubleshooting, see [`docs/user/src/installation.md`](./docs/user/src/installation.md) and [`kernel-runner/README.md`](./kernel-runner/README.md).
+
+## Start contributing
+
+NexaCore OS is an alpha built in the open, and independent contributors are welcome. The fastest way to make a first contribution is deliberately small:
+
+1. **Boot it.** Follow [Boot it in QEMU](#boot-it-in-qemu) and report exactly where the first-run experience works or breaks.
+2. **Pick a bounded task.** Start with [`good first issue`](https://github.com/nexacore-os/nexacore-os/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) or [`help wanted`](https://github.com/nexacore-os/nexacore-os/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22). Documentation, tests, driver host-core work, inference/runtime tests, desktop/app polish, and design review are all real contributions.
+3. **Read the guardrails.** See [`CONTRIBUTING.md`](./CONTRIBUTING.md) for DCO sign-off, Conventional Commits, test expectations, security-sensitive areas, and when an NCIP/RFC is required before code.
+4. **Ask in public.** Use GitHub Issues for concrete bugs/tasks and [GitHub Discussions](https://github.com/nexacore-os/nexacore-os/discussions) for questions and design discussion. Do not use public issues for security vulnerabilities; follow [`SECURITY.md`](./SECURITY.md).
+
+Small, tested, reviewed pull requests are preferred over large rewrites. If an issue is unclear, comment before coding so scope and acceptance criteria can be tightened. Review expectations and maintainer coverage are described in `CONTRIBUTING.md`; the project is still small, so we aim to give a first response to issues and pull requests within 7 days.
 
 ## Public commitments
 
@@ -156,7 +167,7 @@ A commercial **support and certification program** is planned. It does not grant
 
 ## Contributing
 
-Read [`CONTRIBUTING.md`](./CONTRIBUTING.md) before opening a PR. Substantive proposals (protocol changes, breaking APIs, new TEE backends, governance changes) follow the [NexaCore Improvement Proposal (NCIP)](./oips/README.md) process, formalized in [`NCIP-Process-001`](./oips/oip-process-001.md) (`Active` since 2026-05-10).
+New here? Start with [Start contributing](#start-contributing), then read [`CONTRIBUTING.md`](./CONTRIBUTING.md) before opening a PR. Substantive proposals (protocol changes, breaking APIs, new TEE backends, governance changes) follow the [NexaCore Improvement Proposal (NCIP)](./oips/README.md) process, formalized in [`NCIP-Process-001`](./oips/oip-process-001.md) (`Active` since 2026-05-10).
 
 Local development quick-start:
 

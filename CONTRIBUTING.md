@@ -17,21 +17,51 @@ opening your first PR.
 
 ## 1. What you can contribute
 
-NexaCore OS is currently in **Phase 0** (foundation — design v0.1 complete,
-no production code yet). The most valuable contributions today are:
+NexaCore OS is currently in **Phase 1→2**: the Phase 1 microkernel proof of
+concept is substantially implemented, the AI runtime and userspace stack are
+advancing in parallel, and the system is still **alpha software**. It is not
+production-ready, not externally audited, and some target-architecture pieces —
+notably complete federated-mesh transport and real hardware-TEE enforcement —
+remain incomplete. Contributions should preserve that honesty: distinguish what
+runs today, what is scaffolded, and what is still a design target.
 
-| Area                       | What's needed                                                         |
-|----------------------------|------------------------------------------------------------------------|
-| **Documentation review**   | Spotting inconsistencies between `/docs/*.md` files; suggesting clarifications. |
-| **Threat model refinement**| Adversary scenarios we missed in `/docs/04a-threat-model.md`.          |
-| **Cryptographic review**   | Sanity-checking the API design in `nexacore-crypto` (no implementation yet — see the backlog P1.2). |
-| **NCIP drafting**           | The NCIP process is `Active` since 2026-05-10 — see [`NCIP-Process-001`](./oips/oip-process-001.md). Substantive proposals shape the spec. |
-| **Bug reports**            | Even pre-code, doc bugs and link-rot count.                            |
-| **Translation**            | The vision documents are English-only today; quality translations are welcome (separate `i18n/` directory, opens later). |
+Independent contributors are welcome. Good entry points are bounded, testable,
+and reviewable without understanding the whole OS first:
 
-We are **not yet ready** to take large code patches in `nexacore-crypto`,
-`nexacore-capability`, `nexacore-tee`, or `nexacore-kernel` — these need cryptographer
-peer review (the backlog P3.2) before code is merged. Doc PRs are open now.
+| Area | Good first contributions |
+|---|---|
+| **Docs / onboarding** | Verify the QEMU quickstart on a clean machine; fix stale links; improve troubleshooting; clarify architecture/roadmap status. |
+| **Tests** | Add unit/property/regression tests for runtime, tokenizer/BPE, capability attenuation/revocation, shell completion, desktop-shell state, and driver host cores. |
+| **Inference / runtime** | Tokenizer and GGUF edge cases, error handling, provider/router tests, documentation of `SYS_AI_INVOKE` semantics. ABI changes need design discussion/NCIP first. |
+| **Drivers / storage** | Host-core tests and bounded fixes for NVMe, virtio-net, e1000e, shared block-channel wire formats; design notes for IRQ wiring and end-to-end block I/O. Hardware-facing changes need extra review. |
+| **Security / capability** | Misuse cases, attenuation/revocation tests, threat-model gaps, data-flow documentation. Do not disclose vulnerabilities in public issues; follow `SECURITY.md`. |
+| **Mesh / distributed systems** | RFC review, threat-model refinement, simulations and design notes for identity, attestation, routing, churn, and MoE placement. Do not present target mesh/TEE behavior as already operative. |
+| **Desktop / apps / shell** | Small usability fixes, keyboard/state tests, completion edge cases, accessibility labels, and native-app polish. |
+| **NCIP drafting / review** | Substantive proposals and careful review of protocol, ABI, governance, and security changes. |
+| **Bug reports** | Reproducible boot/build failures, doc bugs, link-rot, and regressions with environment details. |
+
+Start with issues labelled
+[`good first issue`](https://github.com/nexacore-os/nexacore-os/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
+or
+[`help wanted`](https://github.com/nexacore-os/nexacore-os/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22).
+If an issue lacks scope or acceptance criteria, comment and ask for tightening
+before writing code. Prefer one concern per PR.
+
+### Security-sensitive areas
+
+Kernel, crypto, capability, TEE, tokenization/privacy, mesh identity/attestation,
+and supply-chain changes are welcome, but they carry higher review bar:
+
+- open an issue/RFC before large or ABI/protocol-changing work;
+- include tests and a short threat-model note explaining what authority, data,
+  or trust boundary changes;
+- expect slower, more conservative review; a change may be split, deferred, or
+  rejected if it weakens security or outruns available reviewer capacity;
+- never use public issues for exploitable vulnerabilities — follow
+  [`SECURITY.md`](./SECURITY.md).
+
+Large rewrites without prior design agreement are unlikely to merge. Small,
+tested increments that compound are the community model we want.
 
 ---
 
@@ -170,13 +200,21 @@ merge commits — squash-and-merge is the default).
 5. **Update docs in the same PR.** Per project policy, code and docs
    stay in sync. README and `/docs/*.md` updates should be in the same
    PR as the code change they describe.
-6. **Reviewers:**
-   - Pre-Phase 1 (founder solo): 1 approval (founder).
-   - Phase 1 onward: 2 approvals from maintainers, 1 of whom is not
-     the author or close collaborator.
-   - Security-sensitive PRs (`area:crypto`, `area:capability`,
-     `area:tee`): require approval from a second reviewer with
-     security context.
+6. **Reviewers and expectations:**
+   - Review is currently founder-led. This is temporary: recurring
+     contributors who build context in an area are invited to become area
+     reviewers and, over time, area maintainers.
+   - Target first response: within 7 days for issues and pull requests.
+     Security-sensitive, ABI/protocol, and large PRs may take longer to
+     review in depth.
+   - Ordinary docs/tests/small fixes: at least 1 maintainer approval.
+   - Security-sensitive PRs (crypto, capability, TEE, tokenization/privacy,
+     mesh identity/attestation, kernel authority boundaries): maintainer
+     approval plus, when available, a second reviewer with security context.
+     If no second reviewer is available, the PR may wait or be narrowed.
+   - Review is part of contribution: experienced contributors are encouraged
+     to review docs/tests in areas they know. Sustained, high-quality review is
+     a path to area-reviewer/maintainer responsibility.
 7. **Merge:** squash-and-merge. The PR title becomes the commit title;
    ensure it conforms to Conventional Commits.
 
@@ -326,9 +364,16 @@ contribute" assertion of the DCO covers this — read it).
 
 ## 13. Getting in touch
 
-- **Public discussion:** GitHub Discussions (when enabled).
-- **Synchronous:** none yet (no Slack / Discord / Matrix). We will adopt
-  Element / Matrix once the project size justifies a moderation budget.
+- **Concrete bugs/tasks:** GitHub Issues in
+  https://github.com/nexacore-os/nexacore-os/issues — include environment,
+  expected vs actual behavior, and reproduction steps.
+- **Questions / design discussion:** GitHub Discussions at
+  https://github.com/nexacore-os/nexacore-os/discussions — use Q&A / Build
+  help for setup questions and RFC / Design for proposals that need public
+  discussion before implementation. A Matrix room may be added later when
+  there are enough recurring contributors to sustain synchronous chat.
+- **Security vulnerabilities:** do not open public issues; follow
+  [`SECURITY.md`](./SECURITY.md).
 - **Founder:** `hello@nexacoreos.com` for time-sensitive matters that
   don't fit a public issue.
 
@@ -338,6 +383,9 @@ contribute" assertion of the DCO covers this — read it).
 
 - 2026-05-09 — Initial document. Aligned to project preferences (test
   policy, language conventions, priority lexicography).
+- 2026-12-22 — Aligned contribution guidance with Phase 1→2
+  alpha status, bounded first contributions, security-sensitive review
+  guardrails, and public help channels.
 
 ---
 
